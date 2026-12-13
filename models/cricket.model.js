@@ -5,9 +5,12 @@ const ffmpeg = require('fluent-ffmpeg');
 const { GoogleGenAI } = require('@google/genai');
 const sharp = require('sharp');
 const fs = require('fs');
-const path = require('path');
 const axios = require('axios');
-require('dotenv').config();
+const path = require('path');
+
+require('dotenv').config({
+  path: path.resolve(__dirname, '../.env')
+});
 
 class CricketModel {
   static getFormattedDateIdentifiers() {
@@ -112,34 +115,14 @@ class CricketModel {
       fontColor: '#ffffff',
       logoPath: 'logo.png',
 
-      slides: [
-        {
-          headerText: 'பிட்ச் தன்மையை கடுமையாக சாடிய கௌதம் கம்பீர்! அவர் விடுத்த கடுமையான வார்னிங் பரபரப்பை ஏற்படுத்தியுள்ளது.',
-          imagePath: 'picture1.jpg',
-          descPoints: [
-            "இந்திய கிரிக்கெட்டில் பிட்ச்கள் வெறும் பேட்டிங்குக்கு மட்டுமே சாதகமாக மாறுவது பவுலர்களின் எதிர்காலத்தை காலி செய்யும் என ஹெட் கோச் எச்சரித்துள்ளார்.",
-            "இதுகுறித்து BCCI நிர்வாகத்திடம் அவர் விடுத்த கடுமையான வார்னிங் பரபரப்பை ஏற்படுத்தியுள்ளது.",
-            "குறிப்பாக இளம் ஃபாஸ்ட் பவுலர்கள் மற்றும் ஸ்பின்னர்களின் திறமை வீணடிக்கப்படுவதாக கவலை தெரிவித்துள்ளார்."
-          ]
-        },
-        {
-          headerText: 'வேகப்பந்து வீச்சாளர்களுக்கு தனி பயிற்சி முகாம்!',
-          imagePath: 'picture2.jpg',
-          descPoints: [
-            'அடுத்த தொடருக்கு முன்பாக வேகப்பந்து வீச்சாளர்களின் பணிச்சுமையை குறைக்க திட்டம்.',
-            'தேசிய கிரிக்கெட் அகாடமியில் சிறப்பு பயிற்சி முகாம் நடத்த பிசிசிஐ முடிவெடுத்துள்ளது.',
-            'இளம் வீரர்களுக்கு மூத்த பவுலர்கள் வழிகாட்ட ஏற்பாடு.'
-          ]
-        },
-        {
-          headerText: 'ரசிகர்களின் எதிர்பார்ப்பும் அடுத்த கட்ட நடவடிக்கைகளும்',
-          imagePath: 'picture3.jpg',
-          descPoints: [
-            'ஹெட் கோச்சின் இந்த முயற்சி இந்திய அணியின் பந்துவீச்சை வலுப்படுத்தும் என நம்பிக்கை.',
-            'வரவிருக்கும் தொடர்களில் பிட்ச் அமைப்பில் மாற்றங்கள் இருக்கும் என எதிர்பார்ப்பு.'
-          ]
-        }
-      ],
+  slides: newsResult.slides.map((news, index) => ({
+    headerText: news.headerText,
+    descPoints: news.descPoints,
+    englishDescription: news.englishDescription,
+    sourceUrl: news.sourceUrl,
+    publishedAt: news.publishedAt,
+    imagePath: `picture${index + 1}.jpg`
+  })),
 
       defaultDurationPerSlide: 4
     };
@@ -414,6 +397,10 @@ class CricketModel {
 
             description: rawTextContent + " #CricketTamil #TeamIndia #BCCI",
 
+            englishDescription:
+              "Latest cricket news and updates from the world of cricket. " +
+              "Follow us for important match updates, player news and cricket highlights. " +
+              "#Cricket #TeamIndia #CricketNews",
             tags: [
               "Cricket Tamil",
               "Gautam Gambhir",
@@ -454,11 +441,24 @@ class CricketModel {
 
           2. "alternativeTitles": Provide 2 alternative titles following the exact "Tamil | English" format.
 
-          3. "description": Write a single, clean, cohesive narrative paragraph in Tamil summarizing the news. DO NOT include line breaks or slide numbers. End with relevant hashtags.
+         3. "description":
+   Write a concise Tamil YouTube description.
+   Maximum 150-200 Tamil words.
+   Summarize all important cricket news without repeating information.
+   Use natural spoken Tamil.
+   End with 3-5 relevant hashtags.
 
-          4. "tags": Provide 12 to 18 trending, high-volume search tags (mix of Tamil and English terms).
+4. "englishDescription":
+   Write a completely separate, natural English YouTube description.
+   Maximum 150-200 English words.
+   Cover exactly the same cricket news as the Tamil description.
+   Use professional but engaging English.
+   Do not translate word by word.
+   End with 3-5 relevant English hashtags.
 
-          5. "thumbnailDetails": Provide two distinct thumbnail variations:
+          5. "tags": Provide 12 to 18 trending, high-volume search tags (mix of Tamil and English terms).
+
+          6. "thumbnailDetails": Provide two distinct thumbnail variations:
 
              - "primaryOption":
                 - "headingText": A short, high-CTR, 3 to 6 word Tamil headline (under 35 characters).
@@ -474,20 +474,25 @@ class CricketModel {
             "seoDetails": {
               "bestTitle": "Tamil Title | English Title",
               "alternativeTitles": [
-                "Tamil Alt 1 | English Alt 1",
-                "Tamil Alt 2 | English Alt 2"
+      "Tamil Alternative 1 | English Alternative 1",
+      "Tamil Alternative 2 | English Alternative 2"
               ],
-              "description": "Clean Tamil narrative text #hashtags",
-              "tags": ["tag1", "tag2", "tag3", "tag4", "tag5"]
+    "description": "Tamil description within 80-100 words #CricketTamil",
+    "englishDescription": "English description within 80-100 words #Cricket",
+    "tags": [
+      "Cricket Tamil",
+      "Indian Cricket",
+      "Team India"
+    ]
             },
             "thumbnailDetails": {
               "primaryOption": {
                 "headingText": "முதன்மை தமிழ் தலைப்பு",
-                "visualPrompt": "Primary English visual description for photo generation"
+      "visualPrompt": "English image prompt"
               },
               "secondaryOption": {
                 "headingText": "இரண்டாவது தமிழ் தலைப்பு",
-                "visualPrompt": "Secondary English visual description for photo generation"
+      "visualPrompt": "English image prompt"
               }
             }
           }
@@ -527,6 +532,8 @@ class CricketModel {
             ],
 
             description: rawTextContent + " #CricketTamil #TeamIndia #BCCI",
+
+            englishDescription: "Get the latest updates from Indian cricket. Gautam Gambhir has raised concerns about pitch conditions and the future of fast bowlers. Stay tuned for the latest cricket news and updates. #Cricket #TeamIndia #GautamGambhir",
 
             tags: [
               "Cricket Tamil",
